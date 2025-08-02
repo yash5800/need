@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Roll Number Class Assigner</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      padding: 40px;
+      text-align: center;
+    }
+
+    h2, h3 {
+      color: #333;
+    }
+
+    input[type="text"] {
+      padding: 10px;
+      width: 220px;
+      font-size: 16px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      padding: 10px 15px;
+      font-size: 16px;
+      margin-left: 10px;
+      border: none;
+      border-radius: 5px;
+      background-color: #007bff;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    .sections-container {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      padding: 0 20px;
+    }
+
+    .section-card {
+      background: #ffffff;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 20px;
+      text-align: left;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      color: #007bff;
+    }
+
+    .label {
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    .list {
+      margin-left: 15px;
+      padding-left: 0;
+    }
+
+    .list li {
+      list-style-type: disc;
+      margin-bottom: 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Enter Roll Number</h2>
+  <form action="#" onclick="submitRoll()">
+    <input type="text" id="rollInput" placeholder="e.g., A2 or le6" >
+    <button type="submit">Submit</button>
+  </form>
+
+  <div class="sections-container" id="sectionCards"></div>
+
+  <script>
+    class Section {
+      constructor(name, nor, le) {
+        this.name = name;
+        this.metadata = { nor, le };
+        this.ordern = [];
+        this.orderl = [];
+      }
+    }
+
+    const sectionA = new Section("Section A", '66', '6');
+    const sectionB = new Section("Section B", 'D3', '14');
+    const sectionC = new Section("Section C", 'J9', '19');
+    const sectionD = new Section("Section D", 'Q3', '24');
+    const sections = [sectionA, sectionB, sectionC, sectionD];
+
+    function selectionSort(arr) {
+      for (let i = 0; i < arr.length; i++) {
+        let minIndex = i;
+        for (let j = i + 1; j < arr.length; j++) {
+          if (arr[j] < arr[minIndex]) {
+            minIndex = j;
+          }
+        }
+        [arr[i], arr[minIndex]] = [arr[minIndex], arr[i]];
+      }
+    }
+
+    function addRoll(num, section) {
+      if (num.toLowerCase().startsWith('le')) {
+        const value = num.slice(2);
+        section.orderl.push(value);
+        selectionSort(section.orderl);
+      } else {
+        section.ordern.push(num);
+        selectionSort(section.ordern);
+      }
+    }
+
+    function assignRoll(num) {
+      if (!num) return;
+      num = num.trim().toUpperCase(); // Normalize input
+
+      if (num.startsWith('LE')) {
+        const value = parseInt(num.slice(2));
+        for (let sec of sections) {
+          if (parseInt(sec.metadata.le) >= value) {
+            addRoll(num, sec);
+            return;
+          }
+        }
+      } else {
+        for (let sec of sections) {
+          if (sec.metadata.nor >= num) {
+            addRoll(num, sec);
+            return;
+          }
+        }
+      }
+    }
+
+    function submitRoll() {
+      const roll = document.getElementById("rollInput").value;
+      assignRoll(roll);
+      renderSections();
+      document.getElementById("rollInput").value = "";
+    }
+
+    function renderSections() {
+      const container = document.getElementById("sectionCards");
+      container.innerHTML = ""; // Clear previous content
+
+      sections.forEach(section => {
+        const card = document.createElement("div");
+        card.className = "section-card";
+
+        const title = document.createElement("div");
+        title.className = "section-title";
+        title.textContent = section.name;
+
+        const ordernLabel = document.createElement("div");
+        ordernLabel.className = "label";
+        ordernLabel.textContent = "Normal Roll Numbers:";
+
+        const ordernList = document.createElement("ul");
+        ordernList.className = "list";
+        section.ordern.forEach(r => {
+          const li = document.createElement("li");
+          li.textContent = r;
+          ordernList.appendChild(li);
+        });
+
+        const orderlLabel = document.createElement("div");
+        orderlLabel.className = "label";
+        orderlLabel.textContent = "Level Roll Numbers:";
+
+        const orderlList = document.createElement("ul");
+        orderlList.className = "list";
+        section.orderl.forEach(r => {
+          const li = document.createElement("li");
+          li.textContent = "le" + r;
+          orderlList.appendChild(li);
+        });
+
+        card.appendChild(title);
+        card.appendChild(ordernLabel);
+        card.appendChild(ordernList);
+        card.appendChild(orderlLabel);
+        card.appendChild(orderlList);
+
+        container.appendChild(card);
+      });
+    }
+  </script>
+
+</body>
+</html>
